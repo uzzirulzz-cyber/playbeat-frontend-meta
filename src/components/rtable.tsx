@@ -21,9 +21,10 @@ export interface Column {
 }
 
 const PREFERRED: Record<string, string[]> = {
-  orders: ['id', 'order', 'order_id', 'customer', 'customer_name', 'email', 'product', 'sku', 'amount', 'total', 'gateway', 'payment', 'status', 'date', 'created_at', 'created'],
-  products: ['id', 'sku', 'name', 'title', 'category', 'tier', 'price', 'amount', 'stock', 'inventory', 'status', 'sales'],
-  users: ['id', 'name', 'username', 'email', 'role', 'company', 'country', 'status', 'joined', 'created_at'],
+  orders: ['orderNumber', 'customerName', 'customerEmail', 'total', 'currency', 'paymentStatus', 'fulfillmentStatus', 'paymentMethod', 'itemsSummary', 'status', 'createdAt', 'source'],
+  products: ['sku', 'name', 'category', 'platform', 'region', 'price', 'priceUsd', 'discountPercent', 'stock', 'stockStatus', 'deliveryType'],
+  users: ['name', 'email', 'role', 'title', 'phone', 'active', 'availability', 'lastLogin', 'createdAt'],
+  inquiries: ['id', 'serviceName', 'customerName', 'customerEmail', 'customerPhone', 'companyName', 'status', 'createdAt'],
 }
 
 function buildColumns(rows: Row[], preferred: string[]): Column[] {
@@ -51,7 +52,9 @@ function CellValue({ col, row, currency }: { col: Column; row: Row; currency: st
   if (col.kind === 'status') return <StatusBadge status={displayValue(v)} />
   if (col.kind === 'money') {
     const n = Number(v)
-    return <span className="tabular font-bold">{Number.isFinite(n) ? formatMoney(n, currency) : displayValue(v)}</span>
+    if (!Number.isFinite(n)) return <span>{displayValue(v)}</span>
+    // Fields suffixed Usd are US-dollar amounts — never render them as the table's default currency.
+    return <span className="tabular font-bold">{formatMoney(n, /usd$/i.test(col.key) ? 'USD' : currency)}</span>
   }
   if (col.kind === 'date') {
     const t = new Date(v as string | number).getTime()
@@ -64,7 +67,7 @@ export function RealTable({
   rows, kind, currency, emptyTitle, emptyBody, minWidth = 760,
 }: {
   rows: Row[]
-  kind: 'orders' | 'products' | 'users'
+  kind: 'orders' | 'products' | 'users' | 'inquiries'
   currency: string
   emptyTitle: string
   emptyBody?: string

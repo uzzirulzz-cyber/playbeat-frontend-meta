@@ -9,7 +9,10 @@ export interface Snapshot {
   overview: Overview | null
   orders: Row[]
   products: Row[]
+  productsTotal: number | null
+  productsNote: string
   users: Row[]
+  inquiries: Row[]
   analytics: AnalyticsSummary | null
   adsense: AdSenseSummary | null
   fetchedAt: string | null
@@ -21,7 +24,10 @@ const EMPTY: Snapshot = {
   overview: null,
   orders: [],
   products: [],
+  productsTotal: null,
+  productsNote: '',
   users: [],
+  inquiries: [],
   analytics: null,
   adsense: null,
   fetchedAt: null,
@@ -67,8 +73,20 @@ export function DataProvider({ children }: { children: ReactNode }) {
       if (key === 'health') next.health = v as Health
       else if (key === 'overview') next.overview = v as Overview
       else if (key === 'orders') next.orders = Array.isArray(v) ? (v as Row[]) : []
-      else if (key === 'products') next.products = Array.isArray(v) ? (v as Row[]) : []
+      else if (key === 'products') {
+        // /api/products returns {items,total,truncated,note} (or a plain array)
+        if (Array.isArray(v)) {
+          next.products = v as Row[]
+          next.productsTotal = v.length
+        } else {
+          const obj = v as { items?: Row[]; total?: number; note?: string }
+          next.products = Array.isArray(obj.items) ? obj.items : []
+          next.productsTotal = typeof obj.total === 'number' ? obj.total : next.products.length
+          next.productsNote = obj.note || ''
+        }
+      }
       else if (key === 'users') next.users = Array.isArray(v) ? (v as Row[]) : []
+      else if (key === 'inquiries') next.inquiries = Array.isArray(v) ? (v as Row[]) : []
       else if (key === 'analytics') next.analytics = v as AnalyticsSummary
       else if (key === 'adsense') next.adsense = v as AdSenseSummary
     })

@@ -10,9 +10,15 @@ export type Row = Record<string, unknown>
 export interface Overview {
   totalRevenue: number
   currency: string
+  paidRevenueUsd?: number
+  pendingRevenuePkr?: number
+  pendingRevenueUsd?: number
   totalOrders: number
+  storefrontOrders?: number
+  crmOrders?: number
   totalUsers: number
   totalProducts: number
+  catalogSections?: { businessServices?: number; liveTvChannels?: number; liveTvPlans?: number }
   inStock: number
   lowStock: number
   outOfStock: number
@@ -46,7 +52,7 @@ export interface Health {
   endpoints?: string[]
 }
 
-export type EndpointKey = 'health' | 'overview' | 'orders' | 'products' | 'users' | 'analytics' | 'adsense'
+export type EndpointKey = 'health' | 'overview' | 'orders' | 'products' | 'users' | 'inquiries' | 'analytics' | 'adsense'
 
 export const ENDPOINTS: { key: EndpointKey; path: string; label: string }[] = [
   { key: 'health', path: '/api/health', label: 'Health' },
@@ -54,6 +60,7 @@ export const ENDPOINTS: { key: EndpointKey; path: string; label: string }[] = [
   { key: 'orders', path: '/api/orders', label: 'Orders' },
   { key: 'products', path: '/api/products', label: 'Products' },
   { key: 'users', path: '/api/users', label: 'Users' },
+  { key: 'inquiries', path: '/api/inquiries', label: 'Inquiries' },
   { key: 'analytics', path: '/api/analytics/summary', label: 'Analytics (GA4)' },
   { key: 'adsense', path: '/api/adsense/summary', label: 'AdSense' },
 ]
@@ -164,7 +171,7 @@ export function isDateKey(key: string): boolean {
 }
 
 export function isStatusKey(key: string): boolean {
-  return /^status$|state$/i.test(key)
+  return /status$/i.test(key) || /^state$/i.test(key)
 }
 
 export function formatMoney(n: number, currency = 'PKR'): string {

@@ -17,6 +17,7 @@ import { num } from '@/lib/format'
 export default function Catalog() {
   const { snap, refreshing, refresh } = useData()
   const products = snap.products
+  const productsTotal = snap.productsTotal ?? products.length
   const currency = snap.overview?.currency ?? 'PKR'
   const [params] = useSearchParams()
   const [q, setQ] = useState(params.get('q') ?? '')
@@ -51,7 +52,7 @@ export default function Catalog() {
     <div className="animate-in-fade">
       <PageHeader
         title="Service Catalog"
-        description={`${num(products.length)} products live from /api/products${priceKey ? ` · list total ${formatMoney(totalListValue, currency)} (filtered view)` : ''}`}
+        description={`${num(productsTotal)} products live from the storefront catalog · showing ${num(products.length)}${priceKey ? ` · list total ${formatMoney(totalListValue, currency)} (filtered view)` : ''}`}
       >
         <Button variant="outline" onClick={refresh} disabled={refreshing}>
           <RefreshCw className={`mr-2 h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} /> Refresh
@@ -74,7 +75,7 @@ export default function Catalog() {
             </Select>
           )}
           <span className="ml-auto text-[12.5px] font-semibold text-muted-foreground">
-            {num(filtered.length)} of {num(products.length)} products
+            {num(filtered.length)} of {num(productsTotal)} products{snap.productsNote ? ` · ${snap.productsNote}` : ''}
           </span>
         </CardContent>
       </Card>

@@ -80,10 +80,17 @@ export default function Dashboard() {
       </PageHeader>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Total revenue" value={formatMoney(totalRevenue, currency)} hint="from /api/overview" icon={DollarSign} />
+        <StatCard
+          label="Paid revenue"
+          value={formatMoney(totalRevenue, currency)}
+          hint={overview
+            ? `+ ${formatMoney(overview.pendingRevenuePkr ?? 0, 'PKR')} pending verification`
+            : 'from /api/overview'}
+          icon={DollarSign}
+        />
         <StatCard label="Orders" value={num(overview?.totalOrders ?? 0)} hint={overview ? `${overview.paidOrders} paid · ${overview.pendingOrders} pending` : undefined} icon={ShoppingCart} />
-        <StatCard label="Users" value={num(overview?.totalUsers ?? 0)} hint="registered accounts" icon={Users} />
-        <StatCard label="Products" value={num(overview?.totalProducts ?? 0)} hint={overview ? `${overview.inStock} in stock` : undefined} icon={Package} />
+        <StatCard label="Users" value={num(overview?.totalUsers ?? 0)} hint="CRM accounts" icon={Users} />
+        <StatCard label="Products" value={num(overview?.totalProducts ?? 0)} hint={overview ? `${overview.inStock} in stock · ${overview.outOfStock} out` : undefined} icon={Package} />
       </div>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">

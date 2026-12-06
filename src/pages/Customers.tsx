@@ -21,7 +21,7 @@ export default function Customers() {
   const counts = useMemo(() => {
     const c: Record<string, number> = { all: users.length }
     users.forEach((u) => {
-      const s = String(pickField(u, ['status', 'state']) ?? 'unknown').toLowerCase()
+      const s = String(pickField(u, ['status', 'state', 'active']) ?? 'unknown').toLowerCase()
       c[s] = (c[s] ?? 0) + 1
     })
     return c
@@ -31,7 +31,7 @@ export default function Customers() {
     const needle = q.trim().toLowerCase()
     return users.filter((u) => {
       if (tab !== 'all') {
-        const s = String(pickField(u, ['status', 'state']) ?? 'unknown').toLowerCase()
+        const s = String(pickField(u, ['status', 'state', 'active']) ?? 'unknown').toLowerCase()
         if (s !== tab) return false
       }
       if (needle && !Object.values(u).map((v) => displayValue(v)).join(' ').toLowerCase().includes(needle)) return false
