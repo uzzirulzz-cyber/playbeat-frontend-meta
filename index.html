@@ -1,124 +1,17 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Playbeat Admin — CoreUI — meta.playbeat.digital</title>
-<link href="https://cdn.jsdelivr.net/npm/@coreui/coreui@5.2.0/dist/css/coreui.min.css" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/@coreui/icons@3.0.1/css/all.min.css" rel="stylesheet">
-<style>
-:root{--cui-primary:#321fdb;--cui-body-bg:#ebedef}
-.sidebar{background:#2c384a}.sidebar-brand{font-weight:800;letter-spacing:.3px}
-.widget{border-radius:.5rem}.kpi{font-size:1.9rem;font-weight:800}
-body{background:#ebedef}.header{background:#fff}.card{border:0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.badge{font-size:.75rem}.table th{font-weight:600}
-</style></head>
-<body>
-<div class="wrapper d-flex flex-column min-vh-100">
-<!-- CoreUI Header -->
-<header class="header header-sticky mb-4">
-<div class="container-fluid">
-<button class="header-toggler px-md-0 me-md-3" onclick="document.querySelector('.sidebar').classList.toggle('hide')">☰</button>
-<a class="header-brand me-3" href="#"><b>PLAYBEAT</b> <span class="text-muted small">Admin</span></a>
-<ul class="header-nav d-none d-md-flex"><li class="nav-item px-3"><a class="nav-link" href="#">Dashboard</a></li><li class="nav-item px-3"><a class="nav-link" href="#">Users</a></li><li class="nav-item px-3"><a class="nav-link" href="#">Settings</a></li></ul>
-<ul class="header-nav ms-auto"><li class="nav-item px-3"><span class="badge bg-success" id="connBadge">Checking API…</span></li><li class="nav-item px-3"><span class="text-muted small">meta.playbeat.digital</span></li></ul>
-</div><div class="header-divider"></div>
-<div class="container-fluid"><nav aria-label="breadcrumb"><ol class="breadcrumb my-0 ms-2"><li class="breadcrumb-item"><span>Home</span></li><li class="breadcrumb-item active"><span id="crumb">Dashboard</span></li></ol></nav></div>
-</header>
-
-<div class="body flex-grow-1 px-3"><div class="container-lg">
-<!-- CoreUI Sidebar as top nav pills for Pages static build + left sidebar layout -->
-<div class="row"><div class="col-md-3 col-lg-2">
-<div class="sidebar sidebar-dark sidebar-fixed" style="position:sticky;top:0;border-radius:.5rem;overflow:hidden">
-<div class="sidebar-brand d-flex"><span class="sidebar-brand-full">PLAYBEAT ADMIN</span></div>
-<ul class="sidebar-nav" id="nav">
-<li class="nav-title">PLAYBEAT.DIGITAL</li>
-<li class="nav-item"><a class="nav-link active" data-s="overview" href="#">📊 Dashboard</a></li>
-<li class="nav-item"><a class="nav-link" data-s="orders" href="#">🧾 Orders</a></li>
-<li class="nav-item"><a class="nav-link" data-s="products" href="#">📦 Products</a></li>
-<li class="nav-item"><a class="nav-link" data-s="users" href="#">👥 Users</a></li>
-<li class="nav-item"><a class="nav-link" data-s="payments" href="#">💳 Payments</a></li>
-<li class="nav-item"><a class="nav-link" data-s="analytics" href="#">📈 Analytics & AdSense</a></li>
-<li class="nav-item"><a class="nav-link" data-s="integrations" href="#">🔌 Integrations</a></li>
-<li class="nav-item"><a class="nav-link" data-s="audit" href="#">📜 Audit Log</a></li>
-<li class="nav-item"><a class="nav-link" data-s="settings" href="#">⚙️ Settings</a></li>
-<li class="nav-title">SYSTEM</li>
-<li class="nav-item"><a class="nav-link" href="https://api.playbeat.digital/api/health" target="_blank">API Health ↗</a></li>
-</ul></div>
-<div class="card mt-3"><div class="card-body"><b>Backend</b><div class="small text-muted">api.playbeat.digital</div><input id="api" class="form-control mt-2" value="https://api.playbeat.digital"><button class="btn btn-primary w-100 mt-2" onclick="testConn()">Test Connection</button><button class="btn btn-outline-primary w-100 mt-2" onclick="loadAll()">Refresh Real Data</button><div id="lastErr" class="small text-muted mt-2"></div></div></div>
-</div>
-
-<div class="col-md-9 col-lg-10">
-<div id="diag" class="card d-none"><div class="card-body" id="diagBody"></div></div>
-
-<!-- OVERVIEW -->
-<section id="sec-overview">
-<div class="row g-3">
-<div class="col-sm-6 col-lg-3"><div class="card text-white bg-primary"><div class="card-body"><div class="fs-6">Total Revenue (PKR)</div><div class="kpi" id="rev">—</div><div class="small" id="revSrc">No live data</div></div></div></div>
-<div class="col-sm-6 col-lg-3"><div class="card text-white bg-info"><div class="card-body"><div>Orders</div><div class="kpi" id="ord">—</div><div class="small">From /api/overview</div></div></div></div>
-<div class="col-sm-6 col-lg-3"><div class="card text-white bg-warning"><div class="card-body"><div>Registered Users</div><div class="kpi" id="usr">—</div><div class="small">From /api/overview</div></div></div></div>
-<div class="col-sm-6 col-lg-3"><div class="card text-white bg-danger"><div class="card-body"><div>Products</div><div class="kpi" id="prd">—</div><div class="small">From /api/overview</div></div></div></div>
-</div>
-<div class="row g-3 mt-1"><div class="col-lg-8"><div class="card"><div class="card-header"><b>Revenue Overview — Real</b></div><div class="card-body"><canvas id="chart" height="140"></canvas><div class="small text-muted mt-2" id="chartNote">Chart is drawn from real /api/overview + /api/orders. Empty = empty, not demo.</div><pre id="raw" class="mt-2">—</pre></div></div></div>
-<div class="col-lg-4"><div class="card"><div class="card-header"><b>System Health</b></div><div class="card-body" id="health">Click Test Connection.</div></div></div></div>
-<div class="card mt-3"><div class="card-header"><b>Recent Orders — Real</b></div><div class="card-body"><div id="recentOrders" class="text-muted">No data yet.</div></div></div>
-</section>
-
-<!-- ORDERS -->
-<section id="sec-orders" class="d-none"><div class="card"><div class="card-header"><b>Orders</b></div><div class="card-body"><div class="row g-2"><div class="col-md-5"><input id="qOrders" class="form-control" placeholder="Search orders..." oninput="renderOrders()"></div><div class="col-md-3"><select id="fOrders" class="form-select" onchange="renderOrders()"><option value="">All Status</option><option>paid</option><option>pending</option><option>failed</option><option>refunded</option></select></div><div class="col-md-4"><button class="btn btn-outline-primary" onclick="exportCSV('orders')">Export CSV</button></div></div><div id="orders" class="mt-3"></div></div></div>
-<div class="card mt-3"><div class="card-header"><b>Add Order</b></div><div class="card-body"><div class="row g-2"><div class="col"><input id="oCust" class="form-control" placeholder="Customer"></div><div class="col"><input id="oProd" class="form-control" placeholder="Product"></div><div class="col"><input id="oAmt" class="form-control" placeholder="Amount PKR" type="number"></div><div class="col-auto"><button class="btn btn-primary" onclick="addOrder()">Add</button></div></div><div class="small text-muted mt-2" id="oMsg"></div></div></div></section>
-
-<!-- PRODUCTS -->
-<section id="sec-products" class="d-none"><div class="card"><div class="card-header"><b>Products & Inventory</b></div><div class="card-body"><input id="qProd" class="form-control" placeholder="Search products..." oninput="renderProducts()"><div id="products" class="mt-3"></div></div></div>
-<div class="card mt-3"><div class="card-header"><b>Add Product</b></div><div class="card-body"><div class="row g-2"><div class="col"><input id="pName" class="form-control" placeholder="Name"></div><div class="col"><input id="pSku" class="form-control" placeholder="SKU"></div><div class="col"><input id="pPrice" class="form-control" placeholder="Price PKR" type="number"></div><div class="col"><input id="pStock" class="form-control" placeholder="Stock" type="number"></div><div class="col-auto"><button class="btn btn-primary" onclick="addProduct()">Add</button></div></div><div class="small text-muted mt-2" id="pMsg"></div></div></div></section>
-
-<!-- USERS -->
-<section id="sec-users" class="d-none"><div class="card"><div class="card-header"><b>Users / User Management</b></div><div class="card-body"><input id="qUsers" class="form-control" placeholder="Search users..." oninput="renderUsers()"><div id="users" class="mt-3"></div></div></div>
-<div class="card mt-3"><div class="card-header"><b>Add User</b></div><div class="card-body"><div class="row g-2"><div class="col"><input id="uName" class="form-control" placeholder="Name"></div><div class="col"><input id="uEmail" class="form-control" placeholder="Email"></div><div class="col"><select id="uRole" class="form-select"><option>customer</option><option>manager</option><option>admin</option></select></div><div class="col-auto"><button class="btn btn-primary" onclick="addUser()">Add</button></div></div><div class="small text-muted mt-2" id="uMsg"></div></div></div></section>
-
-<!-- PAYMENTS -->
-<section id="sec-payments" class="d-none"><div class="card"><div class="card-header"><b>Payments</b></div><div class="card-body"><p class="text-muted">No secrets in frontend. Keys on server only. Webhook verified server-side.</p><div class="row g-3"><div class="col-md-4"><div class="card bg-light"><div class="card-body"><b>Stripe</b><br><span class="badge bg-warning">Check Server</span><div class="small">Webhook: /api/payments/webhook</div></div></div></div><div class="col-md-4"><div class="card bg-light"><div class="card-body"><b>JazzCash</b><br><span class="badge bg-warning">Check Server</span><div class="small">Verify hash server-side</div></div></div></div><div class="col-md-4"><div class="card bg-light"><div class="card-body"><b>Easypaisa</b><br><span class="badge bg-warning">Check Server</span><div class="small">Verify checksum server-side</div></div></div></div></div></div></div><div class="card mt-3"><div class="card-header"><b>Transactions — From Real Orders</b></div><div class="card-body"><div id="tx"></div></div></div></section>
-
-<!-- ANALYTICS -->
-<section id="sec-analytics" class="d-none"><div class="card"><div class="card-header"><b>Google Analytics 4</b></div><div class="card-body"><div id="ga">—</div></div></div><div class="card mt-3"><div class="card-header"><b>Google AdSense</b></div><div class="card-body"><div id="ad">—</div></div></div></section>
-
-<!-- INTEGRATIONS -->
-<section id="sec-integrations" class="d-none"><div class="card"><div class="card-header"><b>Integrations</b></div><div class="card-body"><pre>GET  /api/health
-GET  /api/overview
-GET  /api/orders
-GET  /api/products
-GET  /api/users
-GET  /api/analytics/summary
-GET  /api/adsense/summary
-POST /api/payments/webhook</pre><p>API: api.playbeat.digital • Frontend: meta.playbeat.digital • Repos: playbeat-admin-api-phase1 + playbeat-frontend-meta</p></div></div></section>
-
-<!-- AUDIT -->
-<section id="sec-audit" class="d-none"><div class="card"><div class="card-header"><b>Audit Log</b></div><div class="card-body"><div id="audit"></div><button class="btn btn-outline-secondary mt-2" onclick="audit=[];renderAudit()">Clear</button></div></div></section>
-
-<!-- SETTINGS -->
-<section id="sec-settings" class="d-none"><div class="card"><div class="card-header"><b>Settings</b></div><div class="card-body"><p>Store: <b>Playbeat.digital</b> • Currency: <b>PKR</b> • Low-stock: <b>5</b></p><p class="text-muted">Theme: CoreUI Free — Bootstrap 5 layout, sidebar + header + breadcrumb + cards. Never paste tokens in chat / repo / frontend. Use gh auth login + wrangler login.</p></div></div></section>
-
-</div></div></div></div>
-<footer class="footer"><div><span>Playbeat Admin • CoreUI Theme • Real Only</span></div><div class="ms-auto"><span>API: api.playbeat.digital</span></div></footer>
-</div>
-<script>
-let S={orders:[],products:[],users:[],overview:null};let audit=[];
-const $=id=>document.getElementById(id);
-function api(){return $('api').value.trim().replace(/\/$/,'')}
-function log(m){audit.unshift(new Date().toLocaleString()+' — '+m);renderAudit()}
-function renderAudit(){$('audit').innerHTML=audit.length?audit.map(a=>'<div>'+a+'</div>').join(''):'<div class="text-muted">No actions yet.</div>'}
-document.querySelectorAll('#nav a').forEach(a=>a.onclick=e=>{e.preventDefault();document.querySelectorAll('#nav a').forEach(x=>x.classList.remove('active'));a.classList.add('active');document.querySelectorAll('section').forEach(s=>s.classList.add('d-none'));$('sec-'+a.dataset.s).classList.remove('d-none');$('crumb').textContent=a.textContent.trim();});
-async function get(p){const t=Date.now();try{const r=await fetch(api()+p);const j=await r.json();return{path:p,ok:r.ok,status:r.status,ms:Date.now()-t,data:j}}catch(e){return{path:p,[STRIPPED]
-function drawChart(){const c=$('chart');const ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);const rev=Number(S.overview?.totalRevenue||0);const ord=S.overview?.totalOrders||0;ctx.fillStyle='#321fdb';ctx.fillRect(20,80,80,60);ctx.fillStyle='#39f';ctx.fillRect(130,100,80,40);ctx.fillStyle='#2eb85c';ctx.fillRect(240,60,80,80);ctx.fillStyle='#000';ctx.font='12px sans-serif';ctx.fillText('Revenue: '+rev,20,20);ctx.fillText('Orders: '+ord,20,38);ctx.fillText('Chart from real overview — empty = 0, not demo',20,155);}
-function tbl(arr,cols){if(!Array.isArray(arr)||!arr.length) return '<div class="text-muted">No real records yet (empty array from API — not demo).</div>';let h='<table class="table"><thead><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>';arr.forEach(r=>{h+='<tr>'+cols.map(c=>'<td>'+(r[c]??'—')+'</td>').join('')+'</tr>'});return h+'</tbody></table>'}
-function renderOrders(){let a=S.orders.filter(o=>{const q=$('qOrders').value.toLowerCase();const f=$('fOrders').value;return (!q||JSON.stringify(o).toLowerCase().includes(q))&&(!f||o.status===f)});$('orders').innerHTML=tbl(a,['id','customer','product','amount','gateway','status']);$('recentOrders').innerHTML=tbl(S.orders.slice(0,5),['id','customer','product','amount','status']);$('tx').innerHTML=tbl(S.orders,['id','customer','amount','gateway','status'])}
-function renderProducts(){let a=S.products.filter(p=>JSON.stringify(p).toLowerCase().includes($('qProd').value.toLowerCase()));$('products').innerHTML=tbl(a,['id','name','sku','price','stock','status'])}
-function renderUsers(){let a=S.users.filter(u=>JSON.stringify(u).toLowerCase().includes($('qUsers').value.toLowerCase()));$('users').innerHTML=tbl(a,['id','name','email','role','status'])}
-async function testConn(){const eps=['/api/health','/api/overview','/api/orders','/api/products','/api/users','/api/analytics/summary','/api/adsense/summary'];let h='';for(const e of eps){const r=await get(e);h+=`<div>${r.ok?'✅':'❌'} ${e} — ${r.status} — ${r.ms}ms ${r.error||''}</div>`}$('diag').classList.remove('d-none');$('diagBody').innerHTML='<h5>Connection Diagnostics</h5>'+h;const health=await get('/api/health');$('connBadge').textContent=health.ok?'Connected':'Not Connected';$('connBadge').className='badge '+(health.ok?'bg-success':'bg-danger');if(!health.ok)$('lastErr').textContent='Backend not reachable: '+health.error+' — Check Worker deployed + custom domain + CORS';log('Test Connection — '+(health.ok?'OK':'FAILED'))}
-async function loadAll(){const o=await get('/api/overview');if(o.ok){S.overview=o.data;$('rev').textContent=o.data.totalRevenue??'—';$('ord').textContent=o.data.totalOrders??'—';$('usr').textContent=o.data.totalUsers??'—';$('prd').textContent=o.data.totalProducts??'—';$('revSrc').textContent='Live from '+api();$('raw').textContent=JSON.stringify(o.data,null,2)}const ord=await get('/api/orders');if(ord.ok)S.orders=ord.data;const pr=await get('/api/products');if(pr.ok)S.products=pr.data;const us=await get('/api/users');if(us.ok)S.users=us.data;const ga=await get('/api/analytics/summary');if(ga.ok)$('ga').innerHTML='GA4: '+(ga.data.connected?'Connected':'Not Connected — '+(ga.data.reason||''));const ad=await get('/api/adsense/summary');if(ad.ok)$('ad').innerHTML='AdSense: '+(ad.data.connected?'Connected':'Not Connected — '+(ad.data.reason||''));renderOrders();renderProducts();renderUsers();drawChart();$('health').innerHTML='Backend: '+api()+' — Overview '+(o.ok?'Connected':'Failed')}
-async function post(path,body,msgId){try{const r=await fetch(api()+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();$(msgId).textContent=r.ok?'Saved':'Backend read-only in Worker Phase 1 — connect R2/D1 or Express for writes. Status '+r.status;if(r.ok){log('Created via '+path);loadAll()}}catch(e){$(msgId).textContent='Failed: '+e.message}}
-function addOrder(){post('/api/orders',{customer:$('oCust').value,product:$('oProd').value,amount:Number($('oAmt').value),status:'pending'},'oMsg')}
-function addProduct(){post('/api/products',{name:$('pName').value,sku:$('pSku').value,price:Number($('pPrice').value),stock:Number($('pStock').value)},'pMsg')}
-function addUser(){post('/api/users',{name:$('uName').value,email:$('uEmail').value,role:$('uRole').value,status:'active'},'uMsg')}
-function exportCSV(kind){const arr=S[kind]||[];if(!arr.length){alert('No real data to export');return}const cols=Object.keys(arr[0]);const csv=[cols.join(','),...arr.map(r=>cols.map(c=>JSON.stringify(r[c]??'')).join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=kind+'.csv';a.click()}
-testConn();loadAll();renderAudit();
-</script>
-<script src="https://cdn.jsdelivr.net/npm/@coreui/coreui@5.2.0/dist/js/coreui.bundle.min.js"></script>
-</body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b1220" />
+    <meta name="description" content="PlayBeat Console — enterprise admin dashboard for storefront, sales and operations." />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+    <title>PlayBeat Console — Admin Dashboard</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
