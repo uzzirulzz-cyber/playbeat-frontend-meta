@@ -1,5 +1,5 @@
 /* PlayBeat Console service worker — network-first app shell, cache-first assets */
-const VERSION = 'pb-console-v2'
+const VERSION = 'pb-console-v3'
 const ASSET_CACHE = `${VERSION}-assets`
 
 self.addEventListener('install', (event) => {

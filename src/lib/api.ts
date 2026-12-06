@@ -58,10 +58,78 @@ export const ENDPOINTS: { key: EndpointKey; path: string; label: string }[] = [
   { key: 'adsense', path: '/api/adsense/summary', label: 'AdSense' },
 ]
 
+/* ---- session token (issued by POST /api/auth/login, verified by the worker) ---- */
+
+export const TOKEN_KEY = 'pb_admin_token'
+export const SESSION_HOURS = 12
+
+export function getToken(): string | null {
+  try {
+    return localStorage.getItem(TOKEN_KEY)
+  } catch {
+    return null
+  }
+}
+
+export function setToken(token: string): void {
+  try {
+    localStorage.setItem(TOKEN_KEY, token)
+  } catch {
+    /* storage unavailable — session won't survive reload */
+  }
+}
+
+export function clearToken(): void {
+  try {
+    localStorage.removeItem(TOKEN_KEY)
+  } catch {
+    /* ignore */
+  }
+}
+
+/** Fired whenever the API answers 401 so the auth layer can drop the session. */
+export const UNAUTHORIZED_EVENT = 'pb:unauthorized'
+
+export class UnauthorizedError extends Error {
+  constructor(path: string) {
+    super(`${path} → HTTP 401 (unauthorized)`)
+    this.name = 'UnauthorizedError'
+  }
+}
+
+function authHeaders(): Record<string, string> {
+  const token = getToken()
+  return token ? { Authorization: `Bearer ${token}` } : {}
+}
+
 export async function apiGet<T>(path: string, signal?: AbortSignal): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, { cache: 'no-store', signal })
+  const res = await fetch(`${API_BASE}${path}`, { cache: 'no-store', signal, headers: authHeaders() })
+  if (res.status === 401) {
+    window.dispatchEvent(new Event(UNAUTHORIZED_EVENT))
+    throw new UnauthorizedError(path)
+  }
   if (!res.ok) throw new Error(`${path} → HTTP ${res.status}`)
   return (await res.json()) as T
+}
+
+export interface LoginResult {
+  ok: boolean
+  token: string
+  tokenType?: string
+  expiresIn: number
+}
+
+export async function login(username: string, password: string): Promise<LoginResult> {
+  const res = await fetch(`${API_BASE}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password }),
+  })
+  const data = (await res.json().catch(() => ({}))) as Partial<LoginResult> & { error?: string }
+  if (!res.ok || !data.token) {
+    throw new Error(data.error || `Login failed (HTTP ${res.status})`)
+  }
+  return data as LoginResult
 }
 
 /** Coerce an unknown cell to a display string. */

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
-import { Menu, Moon, Search, Sun, ChevronsLeft, ChevronsRight, Zap } from 'lucide-react'
+import { LogOut, Menu, Moon, Search, Sun, ChevronsLeft, ChevronsRight, Zap } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -9,6 +9,7 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { useData } from '@/lib/data'
+import { useAuth } from '@/lib/auth'
 import { cn } from '@/lib/utils'
 
 export const PAGE_TITLES: [string, string][] = [
@@ -44,6 +45,7 @@ export function Navbar({
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const { theme, setTheme } = useTheme()
+  const { logout } = useAuth()
   const { snap, refreshing, refresh } = useData()
   const [q, setQ] = useState('')
   const apiUp = snap.health?.ok === true
@@ -108,6 +110,18 @@ export function Navbar({
         aria-label="Refresh live data"
       >
         <Zap className={cn('h-[18px] w-[18px]', refreshing && 'animate-pulse text-primary')} />
+      </Button>
+
+      <Button
+        variant="ghost" size="icon"
+        onClick={() => {
+          logout()
+          toast.info('Signed out — session token cleared.')
+        }}
+        aria-label="Sign out"
+        title="Sign out"
+      >
+        <LogOut className="h-[18px] w-[18px]" />
       </Button>
 
       <DropdownMenu>
