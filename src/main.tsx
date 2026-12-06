@@ -6,17 +6,17 @@ import { Toaster } from 'sonner'
 import '@fontsource-variable/manrope'
 import './index.css'
 import App from './App.tsx'
-import { AuthProvider } from './lib/auth.tsx'
+import { DataProvider } from './lib/data.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
-      <AuthProvider>
+      <DataProvider>
         <HashRouter>
           <App />
         </HashRouter>
         <Toaster richColors position="top-right" toastOptions={{ style: { fontFamily: 'inherit' } }} />
-      </AuthProvider>
+      </DataProvider>
     </ThemeProvider>
   </StrictMode>,
 )

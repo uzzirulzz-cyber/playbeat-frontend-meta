@@ -5,6 +5,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { Logo } from './logo'
+import { useData } from '@/lib/data'
 import { cn } from '@/lib/utils'
 
 interface NavItem {
@@ -120,6 +121,9 @@ export function SidebarContent({
   collapsed?: boolean
   mobile?: boolean
 }) {
+  const { snap } = useData()
+  const apiUp = snap.health?.ok === true
+
   return (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
       <div className={cn('flex h-16 shrink-0 items-center gap-2.5 border-b border-sidebar-border', collapsed ? 'justify-center px-2' : 'px-5')}>
@@ -135,9 +139,12 @@ export function SidebarContent({
       {!mobile && !collapsed && (
         <div className="shrink-0 border-t border-sidebar-border p-4">
           <div className="rounded-lg bg-sidebar-accent/60 p-3">
-            <p className="text-[12px] font-bold text-white">Storefront: LIVE</p>
+            <p className="flex items-center gap-2 text-[12px] font-bold text-white">
+              <span className={cn('h-2 w-2 rounded-full', apiUp ? 'bg-emerald-400' : 'bg-red-400')} />
+              API: {apiUp ? 'LIVE' : 'DOWN'}
+            </p>
             <p className="mt-0.5 text-[11px] leading-relaxed text-sidebar-foreground/60">
-              Rapid Gateway rail active · checkout gate enforcing sign-up.
+              api.playbeat.digital · all figures are live, never demo.
             </p>
           </div>
         </div>

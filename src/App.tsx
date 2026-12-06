@@ -1,9 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router'
 import AppLayout from './components/layout/app-layout'
-import AuthLayout from './pages/auth/AuthLayout'
-import Login from './pages/auth/Login'
-import Signup from './pages/auth/Signup'
-import RecoverPassword from './pages/auth/RecoverPassword'
 import Dashboard from './pages/Dashboard'
 import Analytics from './pages/Analytics'
 import Catalog from './pages/Catalog'
@@ -23,12 +19,6 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
-      <Route path="/auth" element={<AuthLayout />}>
-        <Route index element={<Navigate to="login" replace />} />
-        <Route path="login" element={<Login />} />
-        <Route path="signup" element={<Signup />} />
-        <Route path="recover-password" element={<RecoverPassword />} />
-      </Route>
       <Route element={<AppLayout />}>
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/analytics" element={<Analytics />} />

@@ -6,46 +6,42 @@ import { PageHeader } from '@/components/shared'
 
 const FAQS = [
   {
-    q: 'How does checkout work on the live storefront?',
-    a: 'playbeat.digital runs on the Rapid Gateway rail (LIVE) with manual rails as fallback. PayPal demo was removed in the 2026-12-06 snapshot. Every checkout requires a customer sign-up via Firebase auth — the /api/auth/* session API enforces the gate.',
+    q: 'Where does the data in this console come from?',
+    a: 'Everything is fetched live from the PlayBeat Admin API at https://api.playbeat.digital (the playbeat-admin-api Cloudflare Worker): /api/overview for KPIs, /api/orders, /api/products, /api/users, /api/analytics/summary and /api/adsense/summary. There is no local database and no demo dataset in this app.',
   },
   {
-    q: 'What is the difference between list price and Intl B2B price?',
-    a: 'Storefront list USD is the live PK-market price shown on /services. Intl B2B USD is the international floor. Sales may never go below the minimum acceptable price without owner approval, per the catalog pricing policy.',
+    q: 'Why do the tables and charts show empty states?',
+    a: 'Because the store genuinely has no records yet. The API returns real empty arrays, and this console mirrors that honestly — it will never render seeded or sample rows to look busier than reality.',
   },
   {
-    q: 'How do I onboard a new sales agent?',
-    a: 'Add them under Sales Agents, then assign orders and inquiries to their name. Quota attainment is estimated from closed-won deals booked against their monthly quota; activity logging keeps the daily feed auditable.',
+    q: 'Why is Analytics showing “Not connected”?',
+    a: 'The worker reports GA4 and AdSense as not configured. Once GA4_PROPERTY_ID + the service-account secret and the AdSense credentials are set on the worker (wrangler secret put …), these cards switch to live figures automatically.',
   },
   {
-    q: 'Where does the catalog data come from?',
-    a: 'All 44 SKUs are synced from the live catalog workbook (catalog_products.json in the repo snapshot). Category, tier, delivery window and support terms match the storefront exactly. Use Catalog → Export CSV for offline edits.',
+    q: 'Can I add orders, products or customers from the console?',
+    a: 'Not yet. The Phase-1 API is read-only except the payment webhook. Write endpoints (POST/PUT for orders, products, users) are Phase 2 — until then every list is read-only so the console can never invent records.',
   },
   {
-    q: 'How are refunds and cancellations handled?',
-    a: 'Set the order status to Refunded or Cancelled in the Orders table. Refunded amounts are excluded from revenue reporting; the original record is kept for the ledger. Payment-rail reconciliation happens in the billing worker.',
+    q: 'How do payments get into the system?',
+    a: 'Payment providers hit POST /api/payments/webhook. Per the worker’s own response, signature verification must be added before webhook events can mark orders as paid.',
   },
   {
-    q: 'Is any of this data shared across devices?',
-    a: 'No — this console is a self-contained demo. Records persist in this browser via local storage and never leave the device. The production console reads from the Cloudflare D1 backend behind the admin worker.',
+    q: 'How do I refresh the data?',
+    a: 'Use the “Refresh data” bar under the navbar, the lightning button in the navbar, or the Refresh buttons on each page. All endpoints are re-fetched in parallel with cache disabled, so you always see the current truth.',
   },
 ]
 
 export default function Faq() {
   return (
     <div className="animate-in-fade">
-      <PageHeader title="FAQ" description="Operating notes for the PlayBeat Digital admin console." />
+      <PageHeader title="FAQ" description="How this console works and why some things are intentionally empty." />
       <Card>
-        <CardContent className="p-2 sm:p-4">
+        <CardContent className="p-5">
           <Accordion type="single" collapsible className="w-full">
             {FAQS.map((f, i) => (
               <AccordionItem key={i} value={`item-${i}`}>
-                <AccordionTrigger className="px-3 text-left text-[14px] font-bold hover:no-underline">
-                  {f.q}
-                </AccordionTrigger>
-                <AccordionContent className="px-3 text-[13.5px] leading-relaxed text-muted-foreground">
-                  {f.a}
-                </AccordionContent>
+                <AccordionTrigger className="text-left text-[14px] font-bold">{f.q}</AccordionTrigger>
+                <AccordionContent className="text-[13px] leading-relaxed text-muted-foreground">{f.a}</AccordionContent>
               </AccordionItem>
             ))}
           </Accordion>

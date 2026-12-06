@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react'
-import { Navigate, Outlet, useLocation } from 'react-router'
+import { Outlet, useLocation } from 'react-router'
+import { RefreshCw, RotateCw } from 'lucide-react'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { SidebarContent } from './sidebar'
 import { Navbar } from './navbar'
-import { useAuth } from '@/lib/auth'
-import { useDb } from '@/lib/db'
+import { Button } from '@/components/ui/button'
+import { useData } from '@/lib/data'
 import { cn } from '@/lib/utils'
 
 export default function AppLayout() {
-  const { user } = useAuth()
-  const db = useDb()
+  const { refreshing, refresh, snap } = useData()
   const location = useLocation()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('pb_sidebar_collapsed') === '1')
@@ -22,8 +22,6 @@ export default function AppLayout() {
     setMobileOpen(false)
     window.scrollTo(0, 0)
   }, [location.pathname])
-
-  if (!user) return <Navigate to="/auth/login" replace state={{ from: location.pathname }} />
 
   return (
     <div className="min-h-dvh bg-background">
@@ -46,18 +44,31 @@ export default function AppLayout() {
       </Sheet>
 
       <div className={cn('flex min-h-dvh flex-col transition-[padding] duration-200', collapsed ? 'lg:pl-[68px]' : 'lg:pl-64')}>
-        <Navbar
-          db={db.db}
-          mutate={db.mutate}
-          onOpenMobile={() => setMobileOpen(true)}
-          collapsed={collapsed}
-          onToggleCollapse={() => setCollapsed((c) => !c)}
-        />
+        <Navbar onOpenMobile={() => setMobileOpen(true)} collapsed={collapsed} onToggleCollapse={() => setCollapsed((c) => !c)} />
+        <div className="sticky top-16 z-20 -mt-px border-b bg-background/95 px-4 py-1.5 backdrop-blur lg:px-6">
+          <div className="mx-auto flex max-w-[1400px] items-center gap-3">
+            <span className="text-[11.5px] font-semibold text-muted-foreground">
+              {snap.fetchedAt
+                ? `Live data · fetched ${new Date(snap.fetchedAt).toLocaleTimeString()}${refreshing ? ' · refreshing…' : ''}`
+                : 'Connecting to API…'}
+            </span>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="ml-auto h-7 gap-1.5 px-2 text-[11.5px] font-bold"
+              onClick={refresh}
+              disabled={refreshing}
+            >
+              {refreshing ? <RotateCw className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
+              Refresh data
+            </Button>
+          </div>
+        </div>
         <main className="mx-auto w-full max-w-[1400px] flex-1 p-4 lg:p-6">
-          <Outlet context={db} />
+          <Outlet />
         </main>
         <footer className="px-6 pb-5 text-center text-[11px] text-muted-foreground">
-          PlayBeat Console · live snapshot 2026-12-06 · storefront worker + admin console
+          PlayBeat Console · every number on this screen comes live from api.playbeat.digital — no demo data
         </footer>
       </div>
     </div>
