@@ -52,7 +52,15 @@ export interface Health {
   endpoints?: string[]
 }
 
-export type EndpointKey = 'health' | 'overview' | 'orders' | 'products' | 'users' | 'inquiries' | 'analytics' | 'adsense'
+export interface MetaSummary {
+  connected: boolean
+  reason?: string
+  page?: { id: string; name: string } | null
+  followers?: number | null
+  insights?: { views?: number; engagements?: number; follows?: number; range?: string } | null
+}
+
+export type EndpointKey = 'health' | 'overview' | 'orders' | 'products' | 'users' | 'inquiries' | 'analytics' | 'adsense' | 'meta'
 
 export const ENDPOINTS: { key: EndpointKey; path: string; label: string }[] = [
   { key: 'health', path: '/api/health', label: 'Health' },
@@ -63,6 +71,7 @@ export const ENDPOINTS: { key: EndpointKey; path: string; label: string }[] = [
   { key: 'inquiries', path: '/api/inquiries', label: 'Inquiries' },
   { key: 'analytics', path: '/api/analytics/summary', label: 'Analytics (GA4)' },
   { key: 'adsense', path: '/api/adsense/summary', label: 'AdSense' },
+  { key: 'meta', path: '/api/meta/summary', label: 'Meta (Facebook)' },
 ]
 
 /* ---- session token (issued by POST /api/auth/login, verified by the worker) ---- */

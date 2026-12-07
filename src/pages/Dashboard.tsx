@@ -20,7 +20,7 @@ const PIE_COLORS = [CHART_COLORS.primary, CHART_COLORS.warning, CHART_COLORS.suc
 
 export default function Dashboard() {
   const { snap, refreshing, refresh } = useData()
-  const { overview, orders, analytics, adsense, health } = snap
+  const { overview, orders, analytics, adsense, meta, health } = snap
 
   const currency = overview?.currency ?? 'PKR'
   const totalRevenue = overview?.totalRevenue ?? 0
@@ -276,6 +276,19 @@ export default function Dashboard() {
                     AdSense — {adsense?.connected ? 'Connected' : 'Not connected'}
                   </p>
                   <p className="text-[12px] leading-snug text-muted-foreground">{adsense?.reason ?? 'No data from /api/adsense/summary.'}</p>
+                </div>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Activity className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                <div>
+                  <p className="text-[13px] font-bold">
+                    Meta (Facebook) — {meta?.connected ? 'Connected' : 'Not connected'}
+                  </p>
+                  <p className="text-[12px] leading-snug text-muted-foreground">
+                    {meta?.connected && meta.page
+                      ? `${meta.page.name} · ${meta.followers ?? '?'} followers${meta.insights ? ` · ${meta.insights.views ?? 0} views / ${meta.insights.engagements ?? 0} engagements (28d)` : ''}`
+                      : (meta?.reason ?? 'No data from /api/meta/summary.')}
+                  </p>
                 </div>
               </li>
             </ul>

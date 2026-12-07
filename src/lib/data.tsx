@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
-  apiGet, ENDPOINTS, type AdSenseSummary, type AnalyticsSummary, type Health, type Overview, type Row,
+  apiGet, ENDPOINTS, type AdSenseSummary, type AnalyticsSummary, type Health, type MetaSummary, type Overview, type Row,
 } from './api'
 
 export interface Snapshot {
@@ -15,6 +15,7 @@ export interface Snapshot {
   inquiries: Row[]
   analytics: AnalyticsSummary | null
   adsense: AdSenseSummary | null
+  meta: MetaSummary | null
   fetchedAt: string | null
   errors: Partial<Record<string, string>>
 }
@@ -30,6 +31,7 @@ const EMPTY: Snapshot = {
   inquiries: [],
   analytics: null,
   adsense: null,
+  meta: null,
   fetchedAt: null,
   errors: {},
 }
@@ -89,6 +91,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       else if (key === 'inquiries') next.inquiries = Array.isArray(v) ? (v as Row[]) : []
       else if (key === 'analytics') next.analytics = v as AnalyticsSummary
       else if (key === 'adsense') next.adsense = v as AdSenseSummary
+      else if (key === 'meta') next.meta = v as MetaSummary
     })
     setSnap(next)
     setLoading(false)
